@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: springboot-mybatis-quickstart
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/hx
+    username: ${name}
+    password: ${password}
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+  mapper-locations: classpath*:com/cw/hx/*.xml
+#  不是任意位置都行，而是告诉 MyBatis 去指定路径找 Mapper XML 文件。
+#  编译后通常会被复制到：
+#  target/classes/com/cw/mapper/ImageMapper.xml
+aliyun:
+  oss:
+    region: cn-beijing
+    bucket: mistom
+    readPath: "D:\\相册\\图片\\hxcosplay\\marvin"
+jwt:
+
+  secret: ${JWT_SECRET}
+  expire-hours: 2
+#  Java 获取环境变量用 System.getenv()：
+#  String secret = System.getenv("JWT_SECRET");
+#但是yml配置文件用${}

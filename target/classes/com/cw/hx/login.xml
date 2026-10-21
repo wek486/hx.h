@@ -1,0 +1,16 @@
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cw.hx.mapper.loginmapper">
+<!--    登录等时候，同时返回用户信息-->
+    <select id="findByUsername" resultType="com.cw.hx.pojo.UserAccount">
+        SELECT id, username, password FROM `user` WHERE username = #{username}
+    </select>
+    <insert id="regist" useGeneratedKeys="true" keyProperty="user.id" keyColumn="id">
+        INSERT INTO `user` (username, password)
+        VALUES (#{user.username}, #{user.password})
+    </insert>
+</mapper>
+<!--        属性	含义-->
+<!--        useGeneratedKeys="true"	开启获取数据库自动生成主键的功能-->
+<!--        keyProperty="user.id"	把生成的主键赋值给 Java 参数对象 user 的 id 属性-->
+<!--        keyColumn="id"	指定数据库中生成主键的列名是 id-->

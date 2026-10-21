@@ -1,0 +1,35 @@
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cw.hx.mapper.searchmapper">
+    <select id="search" resultType="com.cw.hx.pojo.artist_image">
+        SELECT a.author,a.time,a.url,a.category,a.height,a.title,i.id,i.author_id AS authorId,
+               au.user_id AS authorUserId,au.avatar_url AS avatarUrl,
+               i.base_likes+(SELECT COUNT(*) FROM hx_like l WHERE l.image_id=i.id) AS likes
+        FROM acg a JOIN hx_image i ON i.url_hash=SHA2(a.url,256)
+        JOIN hx_author au ON au.id=i.author_id
+        <where>
+            (a.author LIKE CONCAT('%',#{content},'%')
+             OR a.category LIKE CONCAT('%',#{content},'%')
+             OR a.title LIKE CONCAT('%',#{content},'%'))
+            <if test="category != null and category != ''">
+                AND a.category=#{category}
+            </if>
+        </where>
+        <choose>
+            <!-- Accept the current frontend's latest and the older news value. -->
+            <when test="sort == 'latest' or sort == 'news'">
+                ORDER BY a.time DESC, a.url ASC
+            </when>
+            <when test="sort == 'popular'">
+                ORDER BY likes DESC, a.time DESC, a.url ASC
+            </when>
+            <!-- Exact title/author matches first; then use popularity. -->
+            <otherwise>
+                ORDER BY CASE WHEN a.title=#{content} THEN 0
+                              WHEN a.author=#{content} THEN 1 ELSE 2 END,
+                         likes DESC, a.time DESC, a.url ASC
+            </otherwise>
+        </choose>
+    </select>
+</mapper>

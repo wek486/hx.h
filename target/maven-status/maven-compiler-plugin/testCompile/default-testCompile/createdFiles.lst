@@ -1,0 +1,5 @@
+com\cw\hx\account\AccountIntegrationTest.class
+com\cw\hx\social\SearchSortingIntegrationTest.class
+com\cw\hx\social\SocialIntegrationTest.class
+com\cw\hx\HxApplicationTests.class
+com\cw\hx\account\LocalCorsIntegrationTest.class

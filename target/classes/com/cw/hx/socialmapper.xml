@@ -1,0 +1,114 @@
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cw.hx.mapper.SocialMapper">
+    <!-- 查询一张图片：别名与原有接口返回字段保持一致。 -->
+    <select id="findImage" resultType="map">
+        SELECT i.id,i.title,i.url,a.id AS authorId,a.user_id AS authorUserId,a.name AS author,
+               COALESCE(a.avatar_url,'') AS avatarUrl,
+               i.base_likes+(SELECT COUNT(*) FROM hx_like l WHERE l.image_id=i.id) AS likes
+        FROM hx_image i JOIN hx_author a ON a.id=i.author_id
+        WHERE i.id=#{imageId}
+    </select>
+    <select id="countUser" resultType="long">
+        SELECT COUNT(*) FROM `user` WHERE id=#{userId}
+    </select>
+    <select id="findUsername" resultType="string">
+        SELECT username FROM `user` WHERE id=#{userId}
+    </select>
+
+    <!-- 关注列表、关注、取消关注。 -->
+    <select id="findFollows" resultType="map">
+        SELECT a.id,a.name,COALESCE(a.avatar_url,'') AS avatarUrl,
+               a.user_id AS userId,f.created_at AS followedAt,
+               (SELECT MIN(i.id) FROM hx_image i WHERE i.author_id=a.id) AS coverId
+<!--        这里用了子查询实现查找关注作者的id最小的图片，好用来做cover图片-->
+        FROM hx_follow f JOIN hx_author a ON a.id=f.author_id
+        WHERE f.user_id=#{userId}
+        ORDER BY f.created_at DESC,a.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="findAuthor" resultType="map">
+        SELECT id,user_id AS userId FROM hx_author WHERE id=#{authorId}
+    </select>
+<!--            用map可以后面service层对结果增加和改动数据更方便-->
+    <insert id="insertFollow">
+        INSERT INTO hx_follow(user_id,author_id) VALUES(#{userId},#{authorId})
+        ON DUPLICATE KEY UPDATE user_id=VALUES(user_id)
+    </insert>
+    <delete id="deleteFollow">
+        DELETE FROM hx_follow WHERE user_id=#{userId} AND author_id=#{authorId}
+    </delete>
+
+    <!-- 点赞列表、点赞、取消点赞。 -->
+    <select id="findLikes" resultType="map">
+        SELECT image_id AS imageId,created_at AS likedAt FROM hx_like
+        WHERE user_id=#{userId}
+        ORDER BY created_at DESC,image_id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <insert id="insertLike">
+        INSERT INTO hx_like(user_id,image_id) VALUES(#{userId},#{imageId})
+        ON DUPLICATE KEY UPDATE user_id=VALUES(user_id)
+    </insert>
+    <delete id="deleteLike">
+        DELETE FROM hx_like WHERE user_id=#{userId} AND image_id=#{imageId}
+    </delete>
+
+    <!-- 列表与总数使用同一可见性条件，防止分页数量与内容不一致。 -->
+    <sql id="visibleComments">
+        c.image_id=#{imageId} AND (c.status='APPROVED' OR c.user_id=#{userId,jdbcType=BIGINT})
+    </sql>
+
+<!--    \text{评论可见} = \text{属于当前图片}\ \land\ (\text{审核通过}\ \lor\ \text{本人发布})-->
+    <select id="findComments" resultType="map">
+        SELECT c.id,c.user_id AS userId,
+               COALESCE(NULLIF(p.nickname,''),u.username) AS username,
+               CASE WHEN p.avatar_version&gt;0
+                    THEN CONCAT('/api/account/avatars/',u.id,'?v=',p.avatar_version)
+                    ELSE '' END AS avatarUrl,
+               c.content,c.status,c.created_at AS createdAt
+        FROM hx_comment c JOIN `user` u ON u.id=c.user_id
+        LEFT JOIN hx_profile p ON p.user_id=u.id
+        WHERE <include refid="visibleComments"/>
+        <choose>
+            <when test="sort == 'oldest'">ORDER BY c.created_at ASC,c.id ASC</when>
+            <otherwise>ORDER BY c.created_at DESC,c.id DESC</otherwise>
+        </choose>
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="countComments" resultType="long">
+        SELECT COUNT(*) FROM hx_comment c WHERE <include refid="visibleComments"/>
+<!--        <include>	引入其他地方定义的 SQL 片段-->
+<!--        refid="visibleComments"	指定引用名为 visibleComments 的 SQL 片段-->
+    </select>
+    <!-- 必须在 Service 的事务中执行，让同一用户的评论频率检查串行。 -->
+    <select id="lockUser" resultType="long" useCache="false" flushCache="true">
+        SELECT id FROM `user` WHERE id=#{userId} FOR UPDATE
+    </select>
+<!--    //统一可以让用户管理自己的评论-->
+    <select id="countRecentComments" resultType="long">
+        SELECT COUNT(*) FROM hx_comment
+        WHERE user_id=#{userId} AND created_at&gt;DATE_SUB(NOW(),INTERVAL 10 SECOND)
+        <!-- DATE_SUB()	从指定日期时间中减去一段时间 -->
+<!--        date_sub(当前时间，时间间隔)-->
+<!--        INTERVAL 10 SECOND	时间间隔为 10 秒-->
+    </select>
+    <insert id="insertComment">
+        INSERT INTO hx_comment(user_id,image_id,content,status,flag)
+        VALUES(#{userId},#{imageId},#{content},'PENDING',#{flag})
+    </insert>
+    <delete id="deleteOwnComment">
+        DELETE FROM hx_comment WHERE id=#{commentId} AND user_id=#{userId}
+    </delete>
+<!--  知道评论的id但是用户只能删除属于自己的评论。-->
+    <!-- 管理员权限由 Service 检查。这里只执行查询和状态更新。 -->
+    <select id="findPendingComments" resultType="map">
+        SELECT c.id,c.user_id AS userId,u.username,c.image_id AS imageId,
+               c.content,c.status,c.flag,c.created_at AS createdAt
+        FROM hx_comment c JOIN `user` u ON u.id=c.user_id
+        WHERE c.status='PENDING' ORDER BY c.id LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <update id="reviewComment">
+        UPDATE hx_comment SET status=#{status},reviewed_at=NOW(6),reviewed_by=#{reviewerId}
+        WHERE id=#{commentId} AND status='PENDING'
+    </update>
+</mapper>

@@ -1,0 +1,9 @@
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cw.hx.mapper.load_image_mapper">
+    <insert id="updateImage">
+        insert into acg(author,time,url,likes,category,height,title) values(#{author},#{time},#{url},#{likes},#{category},#{height},#{title});
+    </insert>
+</mapper>
