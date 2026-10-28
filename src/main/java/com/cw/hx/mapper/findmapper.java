@@ -7,5 +7,5 @@ import java.util.List;
 
 @Mapper
 public interface findmapper {
-    List<artist_image> find(String category,String sort);
+    List<artist_image> find(String category, String sort, Integer page);
 }

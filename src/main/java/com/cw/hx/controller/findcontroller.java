@@ -15,8 +15,8 @@ public class findcontroller {
    @Autowired
     private findService findS;
    @GetMapping
-   public Resultful find(@RequestParam(value="category",required = false)String category,@RequestParam(value = "sort",defaultValue = "likes")String sort){
+   public Resultful find(@RequestParam(value="category",required = false)String category,@RequestParam(value = "sort")String sort,@RequestParam(value="page",defaultValue = "0")Integer pages){
 //       required = false 表示允许不传；不传时，category 就是 null。
-       return Resultful.success(findS.find(category,sort));
+       return Resultful.success(findS.find(category,sort,pages));
    }
 }

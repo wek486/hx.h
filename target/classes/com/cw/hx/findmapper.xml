@@ -12,7 +12,7 @@
     <select id="find" resultType="com.cw.hx.pojo.artist_image">
         select a.author,a.time,a.url,a.category,a.height,a.title,i.id,i.author_id AS authorId,
         au.user_id AS authorUserId,au.avatar_url AS avatarUrl,
-        i.base_likes+(SELECT COUNT(*) FROM hx_like l WHERE l.image_id=i.id) AS likes
+        COALESCE(i.base_likes, 0)+(SELECT COUNT(*) FROM hx_like l WHERE l.image_id=i.id) AS likes
         from acg a JOIN hx_image i ON i.url_hash=SHA2(a.url,256)
 <!--        计算旧表中图片地址的 SHA-256 哈希。-->
 <!--        如果它与 hx_image.url_hash 相等，就认为是同一个图片地址，合并得到：-->
@@ -22,14 +22,14 @@
             <if test="category!=null and category!=''">a.category=#{category}</if>
         </where>
         <choose>
-
+            <when test="sort=='recommended'">order by rand()</when>
             <when test="sort == 'news'">
                 ORDER BY `time` DESC, url ASC
             </when>
 
             <!-- 热门 -->
             <when test="sort == 'popular'">
-                ORDER BY COALESCE(likes, 0) DESC, `time` DESC, url ASC
+                ORDER BY likes DESC, a.time DESC, i.id DESC
             </when>
 
             <!-- 推荐：暂用发布时间优先，同时间点赞多的优先 -->
@@ -38,6 +38,7 @@
 <!--                COALESCE(likes, 0)：如果 likes 是 NULL，就按 0 处理；否则使用原来的点赞数。-->
             </otherwise>
         </choose>
+        limit #{page},60
     </select>
 
 </mapper>

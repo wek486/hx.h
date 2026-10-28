@@ -9,8 +9,9 @@ import org.springframework.stereotype.Service;
 public class findService implements find {
     @Autowired
     private findmapper fm;
-    public Object find(String category,String sort) {
-        return fm.find(category,sort);
+    public Object find(String category, String sort, Integer pages) {
+        Integer page=pages;
+        return fm.find(category,sort,page);
 
     }
 }
