@@ -22,5 +22,6 @@ public class artist_image
     private String category;
     private Integer height;
     private String title;
+    private String mediaType;
 }
 

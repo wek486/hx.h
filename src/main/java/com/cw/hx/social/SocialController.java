@@ -23,6 +23,7 @@ public class SocialController {
     @GetMapping("/me/likes") public Resultful likes(HttpServletRequest r,@RequestParam(defaultValue="1") int page,@RequestParam(defaultValue="100") int size) { return Resultful.success(service.likes(uid(r),page,size)); }
     @PutMapping("/images/{id}/like") public Resultful like(HttpServletRequest r,@PathVariable long id) { return Resultful.success(service.like(uid(r),id,true)); }
     @DeleteMapping("/images/{id}/like") public Resultful unlike(HttpServletRequest r,@PathVariable long id) { return Resultful.success(service.like(uid(r),id,false)); }
+    @GetMapping("/images/{id}") public Resultful image(@PathVariable long id) { return Resultful.success(service.image(id)); }
     @GetMapping("/images/{id}/comments") public Resultful comments(HttpServletRequest r,@PathVariable long id,@RequestParam(defaultValue="1") int page,@RequestParam(defaultValue="20") int size,@RequestParam(defaultValue="newest") String sort) { return Resultful.success(service.comments((Long)r.getAttribute("userId"),id,page,size,sort)); }
     @PostMapping("/images/{id}/comments") public Resultful comment(HttpServletRequest r,@PathVariable long id,@RequestBody CommentBody body) { service.comment(uid(r),id,body.content()); return Resultful.success("已提交，审核通过后公开"); }
     @DeleteMapping("/comments/{id}") public Resultful delete(HttpServletRequest r,@PathVariable long id) { service.deleteComment(uid(r),id); return Resultful.success(); }

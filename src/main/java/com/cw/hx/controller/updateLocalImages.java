@@ -18,8 +18,12 @@ public class updateLocalImages {
     private load_images_original load_ser;
     @Value("${aliyun.oss.readPath}")
     private  String path;
+    @Autowired
+    private com.cw.hx.social.SocialService socialService;
+
     @GetMapping
-    public Resultful  update_image() throws Exception{
+    public Resultful  update_image(@RequestAttribute("userId") long userId) throws Exception{
+        socialService.requireAdmin(userId);
         //path设置保存文件的后缀名等价于 objectKey 是 OSS 中的完整文件名，例如 images/abc123.jpg,还有是重请求头获取不是路径占位获取的
 
         Integer datanumber=load_ser.update_original_images(path);

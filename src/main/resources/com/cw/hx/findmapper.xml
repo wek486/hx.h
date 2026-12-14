@@ -11,12 +11,12 @@
 <!--由于加入了评论功能，相关实现是在点击预览图的详细界面出现的哪里的功能实现上就需要实现对hx_comment表的联合查询-->
     <select id="find" resultType="com.cw.hx.pojo.artist_image">
         select a.author,a.time,a.url,a.category,a.height,a.title,i.id,i.author_id AS authorId,
-        au.user_id AS authorUserId,au.avatar_url AS avatarUrl,
+        au.user_id AS authorUserId,au.avatar_url AS avatarUrl, COALESCE(w.media_type,'image') AS mediaType,
         COALESCE(i.base_likes, 0)+(SELECT COUNT(*) FROM hx_like l WHERE l.image_id=i.id) AS likes
         from acg a JOIN hx_image i ON i.url_hash=SHA2(a.url,256)
 <!--        计算旧表中图片地址的 SHA-256 哈希。-->
 <!--        如果它与 hx_image.url_hash 相等，就认为是同一个图片地址，合并得到：-->
-        JOIN hx_author au ON au.id=i.author_id
+        JOIN hx_author au ON au.id=i.author_id LEFT JOIN hx_work_media w ON w.image_id=i.id
 
         <where>
             <if test="category!=null and category!=''">a.category=#{category}</if>

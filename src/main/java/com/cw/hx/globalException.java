@@ -15,6 +15,11 @@ public class globalException {
         return org.springframework.http.ResponseEntity.status(e.getStatusCode()).body(Resultful.err(e.getReason()));
     }
 
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public org.springframework.http.ResponseEntity<Resultful> uploadTooLarge() {
+        return org.springframework.http.ResponseEntity.status(413).body(Resultful.err("单个文件最多 200 MB，每次请求最多 256 MB"));
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public Resultful inputError(IllegalArgumentException e) {
         return Resultful.err(e.getMessage());

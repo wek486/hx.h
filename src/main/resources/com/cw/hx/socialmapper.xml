@@ -5,9 +5,9 @@
     <!-- 查询一张图片：别名与原有接口返回字段保持一致。 -->
     <select id="findImage" resultType="map">
         SELECT i.id,i.title,i.url,a.id AS authorId,a.user_id AS authorUserId,a.name AS author,
-               COALESCE(a.avatar_url,'') AS avatarUrl,
+               COALESCE(a.avatar_url,'') AS avatarUrl, COALESCE(w.media_type,'image') AS mediaType,
                i.base_likes+(SELECT COUNT(*) FROM hx_like l WHERE l.image_id=i.id) AS likes
-        FROM hx_image i JOIN hx_author a ON a.id=i.author_id
+        FROM hx_image i JOIN hx_author a ON a.id=i.author_id LEFT JOIN hx_work_media w ON w.image_id=i.id
         WHERE i.id=#{imageId}
     </select>
     <select id="countUser" resultType="long">

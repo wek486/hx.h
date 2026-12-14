@@ -50,7 +50,7 @@ class SocialIntegrationTest {
             long admin=ids.get(0), user=ids.get(1);
             String a=tokens.jwtUp(admin,ADMIN), b=tokens.jwtUp(user,peer);
             data(call("POST","/login",null,Map.of("username",peer,"password",password)));
-            var catalog=data(call("GET","/get_image_list",null,null));
+            var catalog=data(call("GET","/get_image_list?sort=news",null,null));
             var images=(List<?>)catalog.get("data"); assertFalse(images.isEmpty());
             var first=(Map<?,?>)images.get(0);
             long imageId=((Number)first.get("id")).longValue(), authorId=((Number)first.get("authorId")).longValue();

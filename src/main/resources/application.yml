@@ -9,8 +9,8 @@ spring:
     password: ${password}
   servlet:
     multipart:
-      max-file-size: 5MB
-      max-request-size: 10MB
+      max-file-size: 200MB
+      max-request-size: 256MB
 mybatis:
   configuration:
     map-underscore-to-camel-case: true
@@ -23,7 +23,7 @@ aliyun:
   oss:
     region: cn-beijing
     bucket: mistom
-    readPath: "D:\\相册\\图片\\hxcosplay\\marvin"
+    readPath: "D:\\相册\\图片\\pixiv"
 jwt:
 
   secret: ${JWT_SECRET}

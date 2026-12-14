@@ -17,7 +17,7 @@ public class interceptor implements HandlerInterceptor {
         if (org.springframework.web.cors.CorsUtils.isPreFlightRequest(request)) return true;
         String path=request.getServletPath();
         boolean publicRoute=path.equals("/login") || path.equals("/register") || path.equals("/error") ||
-            (request.getMethod().equals("GET") && (path.equals("/get_image_list") || path.equals("/images/search") || (path.matches("/social/images/\\d+/comments") || path.matches("/account/avatars/\\d+"))));
+            (request.getMethod().equals("GET") && (path.equals("/get_image_list") || path.equals("/images/search") || (path.matches("/social/images/\\d+(/comments)?") || path.matches("/account/avatars/\\d+"))));
         String auth=request.getHeader("Authorization");
 //        这里实现用request.getHeader("属性名")然后获得对应的，这里前端一般是在请求拦截器里面配置config的headers实现，config.url不用
 //        一般的前端authorization是加上http的标准认证请求头Bearer+token，用字符的startwith()匹配了Bearer，就体现了Bearer的作用

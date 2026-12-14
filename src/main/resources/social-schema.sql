@@ -71,3 +71,46 @@ CREATE TABLE IF NOT EXISTS hx_profile (
 --     修改密码时递增。后端将 JWT 中的版本与数据库版本比较，不一致就拒绝旧 token，实现旧登录失效。
  FOREIGN KEY(user_id) REFERENCES `user`(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS hx_friend (
+ user_low BIGINT NOT NULL,
+ user_high BIGINT NOT NULL,
+ requested_by BIGINT NOT NULL,
+ status VARCHAR(12) NOT NULL,
+ block_low BOOLEAN NOT NULL DEFAULT FALSE,
+ block_high BOOLEAN NOT NULL DEFAULT FALSE,
+ PRIMARY KEY(user_low,user_high),
+ INDEX idx_friend_high(user_high,user_low),
+ FOREIGN KEY(user_low) REFERENCES `user`(id),
+ FOREIGN KEY(user_high) REFERENCES `user`(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS hx_chat_message (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT,
+ sender_id BIGINT NOT NULL,
+ recipient_id BIGINT NOT NULL,
+ content VARCHAR(1000) NOT NULL DEFAULT '',
+ work_id BIGINT NULL,
+ created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+ INDEX idx_chat_direction(sender_id,recipient_id,id),
+ INDEX idx_chat_inbox(recipient_id,sender_id,id),
+ FOREIGN KEY(sender_id) REFERENCES `user`(id),
+ FOREIGN KEY(recipient_id) REFERENCES `user`(id),
+ FOREIGN KEY(work_id) REFERENCES hx_image(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS hx_chat_state (
+ user_id BIGINT NOT NULL,
+ peer_id BIGINT NOT NULL,
+ read_through BIGINT NOT NULL DEFAULT 0,
+ dismissed_through BIGINT NOT NULL DEFAULT 0,
+ PRIMARY KEY(user_id,peer_id),
+ FOREIGN KEY(user_id) REFERENCES `user`(id),
+ FOREIGN KEY(peer_id) REFERENCES `user`(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS hx_work_media (
+ image_id BIGINT PRIMARY KEY,
+ media_type VARCHAR(8) NOT NULL,
+ FOREIGN KEY(image_id) REFERENCES hx_image(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

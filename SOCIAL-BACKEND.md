@@ -49,3 +49,11 @@ SocialService 不再使用 JdbcTemplate 或内嵌SQL。当前调用路径：Soci
 Mapper 的 @Param 名称与 XML 中 #{参数名} 对应，接口方法名与 XML 的 select/insert/update/delete id 对应。权限、敏感词检查、分页限制和事务注解仍保留在 Service；XML 只负责SQL。评论排序通过 choose 选择固定的 ASC/DESC，不拼接用户输入。
 
 本次迁移范围为 SocialService 的关注、点赞、评论及审核；AccountService 和 SocialSchema 中原有的资料操作及建表初始化不属于这次社交模块迁移范围。
+
+## 发布作品和批量上传
+
+- 登录用户向 POST /social/works 发送 multipart/form-data：file 为一个文件，title 为 1–120 字的标题，category 可省略或取 二次元、cosplay。
+- 管理员向 POST /social/admin/works/batch 发送 multipart/form-data：每个文件使用同一个 files 字段，最多 20 个。category 可统一设置，作品标题取文件名去掉扩展名后的部分。响应逐项返回 filename、ok、work 和 error，部分文件失败时其余文件仍可发布。
+- 图片支持 JPG、PNG、GIF、WebP，每张最多 10 MB。视频支持 MP4、WebM，每段最多 200 MB。单个 HTTP 请求总大小最多 256 MB。
+- 网页中可在「批量上传」页选取混合文件，查看页面使用帮助、各文件结果和重试失败项。已有的服务端目录导入入口 /updateOriginalImages 需要管理员登录。
+- 文件继续使用现有 OSS bucket，并上传到 works/<用户 ID>/ 前缀。后端沿用 OSS SDK 的环境变量凭据。发布成功后作品可在「发现 → 最新」或搜索中查看。
